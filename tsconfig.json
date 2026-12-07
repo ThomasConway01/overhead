@@ -1,0 +1,27 @@
+// Written by Thomas Conway
+// TypeScript settings for Overhead. Vite does the bundling, so tsc only type-checks.
+{
+  "compilerOptions": {
+    // Language level and module style: modern browsers, bundler-resolved ES modules.
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+
+    // Strictness: everything on, so the data and story maths cannot silently go wrong.
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": false,
+
+    // Bundler conveniences: JSON data files, no emitted output.
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["vite/client", "node"]
+  },
+  // App source, build scripts, tests and the root config files.
+  "include": ["src", "scripts", "tests", "*.ts"]
+}

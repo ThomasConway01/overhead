@@ -1,0 +1,19 @@
+# Written by Thomas Conway
+# Files that are generated locally and never committed.
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Test output
+test-results/
+playwright-report/
+.playwright/
+
+# Cloudflare and editor leftovers
+.wrangler/
+.DS_Store
+*.log
+
+# Scratch space for one-off experiments
+tmp/
