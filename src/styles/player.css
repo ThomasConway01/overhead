@@ -1,0 +1,332 @@
+/* Written by Thomas Conway */
+/* The story player: its chrome (progress, masthead, controls) and the slide layout.
+   Phones get a single column: headline, visual, body. Wide screens get two columns
+   with the words on the left and the visual on the right. */
+
+/* ================= Player chrome ================= */
+
+.player {
+  position: relative;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  isolation: isolate;
+  /* The theme changes between slides; the background follows gently. */
+  transition:
+    background-color 0.6s var(--ease),
+    color 0.6s var(--ease);
+}
+
+.player__top {
+  padding: max(10px, env(safe-area-inset-top)) var(--gutter) 0;
+  z-index: 6;
+}
+
+/* ---- Progress: one hairline segment per slide ---- */
+.progress {
+  display: flex;
+  gap: 3px;
+}
+
+.progress__seg {
+  flex: 1;
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progress__seg i {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+}
+
+/* ---- Masthead ---- */
+.player__bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  height: 52px;
+}
+
+.player__home {
+  font-size: 1.0625rem;
+}
+
+.player__place {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player__controls {
+  display: flex;
+  margin-right: -12px;
+}
+
+/* ---- The stage: the whole slide is a tap target ---- */
+.player__stage {
+  position: relative;
+  min-height: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* The stage takes focus when a story opens (so Tab starts from the top); it needs no ring. */
+.player__stage:focus {
+  outline: none;
+}
+
+/* ---- Bottom bar: counter and previous/next ---- */
+.player__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px calc(var(--gutter) - 12px) max(6px, env(safe-area-inset-bottom));
+  z-index: 6;
+}
+
+.player__count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.icon-button[disabled] {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.icon-button[disabled]:hover {
+  background: none;
+}
+
+/* ================= Slide ================= */
+
+.slide {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head'
+    'viz'
+    'foot';
+  gap: clamp(10px, 2.2dvh, 22px);
+  padding: clamp(4px, 1.2dvh, 14px) var(--gutter) 4px;
+  /* A safety valve for very short screens: scroll rather than clip. */
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.slide::-webkit-scrollbar {
+  display: none;
+}
+
+.slide__head {
+  grid-area: head;
+}
+
+.slide__viz {
+  grid-area: viz;
+  min-height: min(190px, 30dvh);
+  min-width: 0;
+  animation: fade-in 0.8s 0.12s var(--ease) backwards;
+}
+
+.slide__foot {
+  grid-area: foot;
+}
+
+/* ---- Type ---- */
+.slide__headline {
+  margin-top: 0.55rem;
+  font-weight: 340;
+  font-size: clamp(1.5rem, 5.4vw + 0.3rem, 2.125rem);
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.slide__headline em {
+  font-weight: 340;
+}
+
+.slide__body {
+  font-size: clamp(0.9375rem, 0.5vw + 0.85rem, 1.125rem);
+  line-height: 1.48;
+  color: color-mix(in srgb, var(--fg) 82%, transparent);
+  text-wrap: pretty;
+  max-width: 36rem;
+}
+
+.slide__body em {
+  color: var(--fg);
+}
+
+.slide__note {
+  margin-top: 0.7rem;
+  max-width: 36rem;
+}
+
+.slide__actions {
+  margin-top: 1rem;
+}
+
+/* ---- Text arrives in reading order ---- */
+.a-up {
+  animation: up-in 0.7s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 85ms + 60ms);
+}
+
+@keyframes up-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ================= Cover: a banner layout with full-bleed stripes ================= */
+
+.slide--banner .slide__viz {
+  margin: 0 calc(var(--gutter) * -1);
+}
+
+.slide--cover .slide__headline {
+  font-weight: 300;
+  font-size: clamp(2.5rem, 11vw, 4rem);
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+}
+
+.slide--cover .slide__headline em {
+  font-weight: 300;
+  color: var(--accent);
+}
+
+/* ================= The personality reveal gets a larger voice ================= */
+
+.slide--personality .slide__headline {
+  font-weight: 300;
+  font-size: clamp(2rem, 8vw, 3rem);
+  line-height: 1;
+}
+
+.slide--personality .slide__headline .fig {
+  font-style: italic;
+  white-space: normal;
+}
+
+/* ================= Wide screens: words left, visual right ================= */
+
+@media (min-width: 900px) and (min-aspect-ratio: 11/10) {
+  .player__top {
+    padding-top: 18px;
+  }
+
+  .player__bar {
+    height: 60px;
+  }
+
+  .player__nav {
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-bottom: 14px;
+  }
+
+  .player__count {
+    margin-right: auto;
+    padding-left: 12px;
+  }
+
+  .slide--split {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head viz'
+      'foot viz';
+    column-gap: clamp(2.5rem, 6vw, 7rem);
+    row-gap: 1.6rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .slide--split .slide__head {
+    align-self: end;
+    max-width: 38rem;
+  }
+
+  .slide--split .slide__foot {
+    align-self: start;
+    max-width: 34rem;
+  }
+
+  .slide__headline {
+    margin-top: 0.9rem;
+    font-size: clamp(2.125rem, 2.5vw + 0.9rem, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.022em;
+  }
+
+  .slide__note {
+    margin-top: 1.1rem;
+  }
+
+  .slide--split .slide__viz {
+    padding: 1.5vh 0;
+  }
+
+  /* ---- Cover: headline over a wide band of stripes, body beneath in two columns ---- */
+  .slide--banner {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: clamp(1.25rem, 4vh, 3rem);
+    padding-top: clamp(0.5rem, 3vh, 2.5rem);
+    padding-bottom: 1rem;
+  }
+
+  .slide--banner .slide__foot {
+    display: grid;
+    grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+    align-items: end;
+    gap: 3rem;
+  }
+
+  .slide--banner .slide__note {
+    margin: 0;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .slide--cover .slide__headline {
+    font-size: clamp(3.5rem, 7.4vw, 7.5rem);
+    max-width: 14ch;
+  }
+
+  .slide--personality .slide__headline {
+    font-size: clamp(3rem, 4.6vw, 5rem);
+  }
+}
+
+/* ================= Short landscape phones: tighten everything ================= */
+
+@media (max-height: 520px) {
+  .player__bar {
+    height: 40px;
+  }
+
+  .slide__headline {
+    font-size: 1.375rem;
+  }
+}

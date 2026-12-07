@@ -1,0 +1,369 @@
+/* Written by Thomas Conway */
+/* The two screens before the story: the landing page with its search box, and the loading screen. */
+
+/* ================= Landing ================= */
+
+.landing {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  /* minmax(0, ...) stops the search field's intrinsic width from widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  padding: max(20px, env(safe-area-inset-top)) var(--gutter) max(20px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---- Masthead ---- */
+.landing__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.landing__tag {
+  color: var(--muted);
+}
+
+/* ---- The decorative year-ring, hanging off the top-right corner ---- */
+.landing__ring {
+  position: absolute;
+  z-index: -1;
+  width: min(120vw, 560px);
+  aspect-ratio: 1;
+  top: -22vw;
+  right: -42vw;
+  opacity: 0.8;
+  animation: ring-turn 240s linear infinite;
+}
+
+@keyframes ring-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- The pitch ---- */
+.landing__main {
+  align-self: center;
+  max-width: 43rem;
+  padding: 3.5rem 0 2.5rem;
+}
+
+.landing__main > * {
+  animation: rise-in 0.9s var(--ease) backwards;
+}
+
+.landing__main > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.landing__main > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.landing__main > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.landing__main > :nth-child(5) {
+  animation-delay: 0.32s;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.landing__title {
+  margin-top: 1.1rem;
+  font-weight: 300;
+  font-size: clamp(2.7rem, 9.4vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.landing__title em {
+  color: var(--accent);
+  font-weight: 300;
+}
+
+.landing__lede {
+  margin-top: 1.5rem;
+  max-width: 35rem;
+  font-size: clamp(1rem, 0.4vw + 0.95rem, 1.1875rem);
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.landing__demo {
+  margin-top: 1.25rem;
+  max-width: 35rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.landing__foot {
+  max-width: 43rem;
+}
+
+/* ---- Search: one underlined line of large type, not a boxed form ---- */
+.search {
+  position: relative;
+  margin-top: 2.25rem;
+  max-width: 35rem;
+}
+
+.search__field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--faint);
+  transition: border-color 0.2s;
+}
+
+.search__field:focus-within {
+  border-color: var(--accent);
+}
+
+.search__input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 2.2vw + 0.8rem, 1.75rem);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.search__input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+/* The underline already shows focus, so the input itself needs no ring. */
+.search__input:focus-visible {
+  outline: none;
+}
+
+/* ---- Suggestions ---- */
+.search__suggestions {
+  margin-top: 0.25rem;
+}
+
+.search__option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 48px;
+  padding: 0.7rem 0.5rem;
+  margin: 0 -0.5rem;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  animation: rise-in 0.35s var(--ease) backwards;
+}
+
+.search__option:hover,
+.search__option[aria-selected='true'] {
+  background: var(--bg-raised);
+}
+
+.search__option-name {
+  font-size: 1.125rem;
+}
+
+.search__option-context {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* ---- Status and errors under the field ---- */
+.search__status {
+  min-height: 1.5rem;
+  margin-top: 0.85rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.search__status.is-error {
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--accent);
+  color: var(--fg);
+}
+
+.search__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin-top: 0.6rem;
+}
+
+/* ---- Wider screens: more air, and the ring becomes a feature ---- */
+@media (min-width: 900px) {
+  .landing__ring {
+    width: min(64vw, 880px);
+    top: 50%;
+    right: -14vw;
+    margin-top: calc(min(64vw, 880px) / -2);
+    opacity: 1;
+  }
+
+  .landing__main {
+    padding: 2rem 0;
+  }
+}
+
+/* ================= Loading ================= */
+
+.loading {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 2rem var(--gutter);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.loading__main {
+  width: min(100%, 24rem);
+  animation: rise-in 0.6s var(--ease) backwards;
+}
+
+.loading__name {
+  margin-top: 0.5rem;
+  font-weight: 300;
+  font-size: clamp(2.5rem, 10vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.loading__context {
+  min-height: 1rem;
+  margin-top: 0.7rem;
+  color: var(--muted);
+}
+
+/* ---- The checklist of real steps ---- */
+.loading__steps {
+  margin-top: 2.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.loading__step {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--faint);
+  transition: color 0.4s;
+}
+
+.loading__step[data-state='active'] {
+  color: var(--muted);
+}
+
+.loading__step[data-state='done'] {
+  color: var(--fg);
+}
+
+/* The mark: an empty ring while waiting, a pulse while working, a filled Moon when done. */
+.loading__mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--faint);
+  transition:
+    background-color 0.4s,
+    box-shadow 0.4s;
+}
+
+.loading__step[data-state='active'] .loading__mark {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+.loading__step[data-state='done'] .loading__mark {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.loading__cancel {
+  display: inline-block;
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* ---- The orbit: a small Moon circling while we wait ---- */
+.orbit {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 2rem;
+}
+
+.orbit__path {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+
+.orbit__sun {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.orbit__arm {
+  position: absolute;
+  inset: 0;
+  animation: ring-turn 2.8s linear infinite;
+}
+
+.orbit__moon {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--moon);
+}

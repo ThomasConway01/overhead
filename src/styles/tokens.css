@@ -1,0 +1,64 @@
+/* Written by Thomas Conway */
+/* Design tokens: the type families, the three colour themes and the motion curve.
+   Everything else in the stylesheets is built from these. */
+
+/* ---- Constants that never change with the theme ---- */
+:root {
+  --serif: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* One easing curve for everything: quick to start, gentle to land. */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* The Moon is the same colour whatever the background. */
+  --moon: #f3eedf;
+
+  /* Page gutters, growing with the viewport. */
+  --gutter: clamp(20px, 5vw, 72px);
+}
+
+/* ---- Night: ink background, bone type, amber accent ---- */
+:root,
+[data-theme='night'] {
+  --bg: #0b0e14;
+  --bg-raised: #141925;
+  --fg: #efe9dc;
+  --muted: rgba(239, 233, 220, 0.62);
+  --faint: rgba(239, 233, 220, 0.3);
+  --line: rgba(239, 233, 220, 0.18);
+  --accent: #e8a13a;
+  --rain: #86a6c8;
+  --sun: #f0b04a;
+  --cloud: #3b4456;
+  color-scheme: dark;
+}
+
+/* ---- Day: paper background, ink type, burnt-orange accent ---- */
+[data-theme='day'] {
+  --bg: #f0ebe0;
+  --bg-raised: #e6dfd1;
+  --fg: #10131a;
+  --muted: rgba(16, 19, 26, 0.66);
+  --faint: rgba(16, 19, 26, 0.3);
+  --line: rgba(16, 19, 26, 0.18);
+  --accent: #b5531c;
+  --rain: #3d5c80;
+  --sun: #e28e20;
+  --cloud: #9ea7b2;
+  color-scheme: light;
+}
+
+/* ---- Dusk: warm umber for the golden-hour, sunrise and eclipse beats ---- */
+[data-theme='dusk'] {
+  --bg: #1d1512;
+  --bg-raised: #2a1f1a;
+  --fg: #f3e9d8;
+  --muted: rgba(243, 233, 216, 0.66);
+  --faint: rgba(243, 233, 216, 0.3);
+  --line: rgba(243, 233, 216, 0.18);
+  --accent: #f0b257;
+  --rain: #86a6c8;
+  --sun: #f0b257;
+  --cloud: #62544e;
+  color-scheme: dark;
+}
