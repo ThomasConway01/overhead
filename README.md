@@ -6,6 +6,14 @@ Type any town or postcode and Overhead tells the story of that place’s 2026 sk
 
 The year is not finished. Every story runs from 1 January 2026 up to the latest day the archive has published, and the cover says so.
 
+**Live:** [overhead.thethomas.tech](https://overhead.thethomas.tech) (the saved Whitby demo is at [overhead.thethomas.tech/?demo](https://overhead.thethomas.tech/?demo)).
+
+## Demo video
+
+<a href="docs/demo.mp4"><img src="docs/demo-poster.png" alt="Poster frame from the Overhead demo video: the share card for Heywood, Rochdale, inside a phone frame." width="720"></a>
+
+A 70-second captioned walkthrough on the live site, recorded at phone size and set in a desktop frame: the landing page, typing Heywood and picking Heywood, Rochdale, tapping through the story slides, the share card, and comparing with London. [Watch docs/demo.mp4](docs/demo.mp4).
+
 ## The story
 
 Screenshots of the bundled Whitby demo, photographed with reduced motion so each slide is in its finished state. Phone frames are 390×844; desktop is 1440×900.

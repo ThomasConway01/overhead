@@ -13,5 +13,8 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+
+  // Custom domain on Thomas's Cloudflare zone thethomas.tech (free tier).
+  "routes": [{ "pattern": "overhead.thethomas.tech", "custom_domain": true }]
 }
