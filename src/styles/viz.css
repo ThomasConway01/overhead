@@ -704,6 +704,7 @@
 
 .compare__input {
   flex: 1;
+  width: 100%;
   min-width: 0;
   height: 44px;
   padding: 0;
@@ -848,5 +849,49 @@
   .traits__row {
     grid-template-columns: 7rem 1fr 2rem;
     padding: 0.4rem 0;
+  }
+}
+
+/* ================= Short phones: tighter charts ================= */
+
+@media (max-height: 720px) and (max-width: 899px) {
+  .ladder__row {
+    padding: 0.28rem 0;
+  }
+
+  .ladder__name {
+    font-size: 0.875rem;
+  }
+
+  .showers__item {
+    padding: 0.28rem 0;
+  }
+
+  .strips {
+    gap: 1rem;
+  }
+
+  .strip__title {
+    font-size: 1.0625rem;
+  }
+
+  .strip__axis {
+    height: 34px;
+  }
+
+  .traits__row {
+    padding: 0.18rem 0;
+  }
+
+  .duel__row {
+    padding: 0.3rem 0;
+  }
+
+  .button {
+    min-height: 44px;
+  }
+
+  .compare {
+    margin-top: 0.7rem;
   }
 }

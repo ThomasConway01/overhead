@@ -99,13 +99,17 @@ export function drawRing(
     ctx.fillStyle = palette.fg;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
+    // On a very small ring there is no room for the caption, so the figure stands alone.
+    const roomForCaption = inner * 0.115 >= 7;
     ctx.font = `300 ${inner * 0.62}px ${SERIF}`;
-    ctx.fillText(percent(story.daylight.sunShare), cx, cy + inner * 0.12);
-    ctx.fillStyle = palette.muted;
-    ctx.font = `400 ${Math.max(8, inner * 0.115)}px ${MONO}`;
-    ctx.letterSpacing = '0.08em';
-    ctx.fillText('OF DAYLIGHT', cx, cy + inner * 0.36);
-    ctx.fillText('WAS SUNSHINE', cx, cy + inner * 0.54);
+    ctx.fillText(percent(story.daylight.sunShare), cx, cy + inner * (roomForCaption ? 0.12 : 0.22));
+    if (roomForCaption) {
+      ctx.fillStyle = palette.muted;
+      ctx.font = `400 ${inner * 0.115}px ${MONO}`;
+      ctx.letterSpacing = '0.08em';
+      ctx.fillText('OF DAYLIGHT', cx, cy + inner * 0.36);
+      ctx.fillText('WAS SUNSHINE', cx, cy + inner * 0.54);
+    }
     ctx.letterSpacing = '0px';
   }
   ctx.restore();

@@ -113,6 +113,7 @@
 .slide {
   height: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'head'
@@ -131,17 +132,52 @@
 
 .slide__head {
   grid-area: head;
+  min-width: 0;
 }
 
 .slide__viz {
   grid-area: viz;
-  min-height: min(190px, 30dvh);
+  position: relative;
+  /* Each visual declares the least height it can be read at; below that the slide scrolls. */
+  min-height: var(--viz-min, 190px);
   min-width: 0;
   animation: fade-in 0.8s 0.12s var(--ease) backwards;
 }
 
+/* The visual always fills exactly the space the layout gives it. */
+.slide__viz > .viz {
+  position: absolute;
+  inset: 0;
+}
+
+.slide--ladder {
+  --viz-min: 330px;
+}
+
+.slide--showers {
+  --viz-min: 250px;
+}
+
+.slide--baseline {
+  --viz-min: 270px;
+}
+
+.slide--personality {
+  --viz-min: 260px;
+}
+
+.slide--versus {
+  --viz-min: 320px;
+}
+
+.slide--moons,
+.slide--night {
+  --viz-min: 230px;
+}
+
 .slide__foot {
   grid-area: foot;
+  min-width: 0;
 }
 
 /* ---- Type ---- */
@@ -320,6 +356,45 @@
 }
 
 /* ================= Short landscape phones: tighten everything ================= */
+
+/* ================= Short phones: smaller type so each slide still fits one screen ================= */
+
+@media (max-height: 720px) and (max-width: 899px) {
+  .slide {
+    gap: 8px;
+  }
+
+  .player__bar {
+    height: 44px;
+  }
+
+  .slide__headline {
+    margin-top: 0.3rem;
+    font-size: clamp(1.3125rem, 5vw, 1.5rem);
+  }
+
+  .slide--cover .slide__headline {
+    font-size: clamp(2.125rem, 10vw, 2.75rem);
+  }
+
+  .slide--personality .slide__headline {
+    font-size: clamp(1.75rem, 7.4vw, 2.25rem);
+  }
+
+  .slide__body {
+    font-size: 0.875rem;
+    line-height: 1.42;
+  }
+
+  .slide__note {
+    margin-top: 0.4rem;
+    font-size: 0.625rem;
+  }
+
+  .slide__actions {
+    margin-top: 0.6rem;
+  }
+}
 
 @media (max-height: 520px) {
   .player__bar {
