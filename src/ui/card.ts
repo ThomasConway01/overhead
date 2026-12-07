@@ -167,12 +167,16 @@ export function cardFile(canvas: HTMLCanvasElement, name: string): Promise<File>
   });
 }
 
+/** Letters that Unicode does not split into a base letter plus an accent. */
+const PLAIN_LETTERS: Record<string, string> = { ø: 'o', æ: 'ae', œ: 'oe', ß: 'ss', đ: 'd', ð: 'd', þ: 'th', ł: 'l', ı: 'i' };
+
 /** "overhead-whitby-2026.png" */
 export function cardFileName(story: Story): string {
   const slug = story.place.name
+    .toLowerCase()
+    .replace(/[øæœßđðþłı]/g, (letter) => PLAIN_LETTERS[letter])
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
   return `overhead-${slug || 'sky'}-${story.year}.png`;

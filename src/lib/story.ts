@@ -299,6 +299,9 @@ function buildMoons(days: DayInfo[], grid: HourGrid, site: Site): FullMoon[] {
 
 // ---- Meteor showers ----
 
+/** Below this many meteors an hour, even under a perfect sky, a shower counts as not visible from here. */
+const MIN_SHOWER_RATE = 3;
+
 function buildShowers(days: DayInfo[], grid: HourGrid, site: Site, observedDays: number): ShowerResult[] {
   return SHOWERS.map((shower) => {
     const peakMs = Date.parse(shower.peakUtc);
@@ -309,6 +312,8 @@ function buildShowers(days: DayInfo[], grid: HourGrid, site: Site, observedDays:
     // Dark hours of the peak night. Future nights have no cloud data, only geometry.
     const start = night.startMs + DAY_MS / 2;
     let bestRate = 0;
+    // The best the night could offer under a cloudless, moonless sky: geometry only.
+    let potential = 0;
     let radiantAltitude = -90;
     let cloudSum = 0;
     let cloudCount = 0;
@@ -335,21 +340,19 @@ function buildShowers(days: DayInfo[], grid: HourGrid, site: Site, observedDays:
         cloudCount++;
       }
 
-      // Expected rate this hour: ideal rate scaled by radiant height, cloud, moonlight and twilight.
-      const rate =
-        shower.zhr *
-        ORDINARY_SKY_FACTOR *
-        Math.max(0, sinDeg(altitude)) *
-        (1 - (cloud ?? 0)) *
-        (moonIsUp ? 1 - 0.75 * moonIllum : 1) *
-        (sunAltitudeNow < -12 ? 1 : 0.5);
-      bestRate = Math.max(bestRate, rate);
+      // Expected rate this hour: ideal rate scaled by radiant height and twilight,
+      // then by cloud and moonlight.
+      const geometric =
+        shower.zhr * ORDINARY_SKY_FACTOR * Math.max(0, sinDeg(altitude)) * (sunAltitudeNow < -12 ? 1 : 0.5);
+      potential = Math.max(potential, geometric);
+      bestRate = Math.max(bestRate, geometric * (1 - (cloud ?? 0)) * (moonIsUp ? 1 - 0.75 * moonIllum : 1));
     }
 
     const cloud = cloudCount > 0 ? cloudSum / cloudCount : null;
     const moonIsOut = darkCount > 0 && moonUp / darkCount >= 0.5;
     let verdict: ShowerVerdict;
-    if (darkCount === 0 || radiantAltitude < 5) verdict = 'unseen';
+    // A radiant that barely clears the horizon in the dark gives nothing worth waiting up for.
+    if (darkCount === 0 || radiantAltitude < 5 || potential < MIN_SHOWER_RATE) verdict = 'unseen';
     else if (upcoming) verdict = 'upcoming';
     else if (cloud !== null && cloud >= 0.7) verdict = 'clouded';
     else if (moonIsOut && moonIllum >= 0.6) verdict = 'moonlit';
