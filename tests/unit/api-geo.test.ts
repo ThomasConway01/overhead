@@ -5,7 +5,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, baselineUrl, dailyUrl, fetchSkyData, getJson, hourlyUrl, lastCompleteDay, trimDaily } from '../../src/lib/api';
-import { getPlaceById, looksLikeUkPostcode, parseQuery, pickDefaultPlace, placeContext, rankByHints, searchPlaces, visitorCountry } from '../../src/lib/geo';
+import { getPlaceById, looksLikeUkPostcode, parseQuery, pickDefaultPlace, placeContext, rankByHints, searchPlaces, visitorCountry, type Visitor } from '../../src/lib/geo';
 import type { Place, RawDaily } from '../../src/lib/types';
 
 const WHITBY: Place = { id: 'om:2634032', name: 'Whitby', lat: 54.48774, lon: -0.61498, tz: 'Europe/London' };
@@ -268,7 +268,7 @@ describe('default place for Look up', () => {
     { id: 'om:3373799', name: 'Heywoods', country: 'Barbados', countryCode: 'BB', lat: 13.2, lon: -59.6, tz: 'America/Barbados', featureCode: 'PPL' },
   ];
   const UK = { timeZone: 'Europe/London', languages: ['en-GB'] };
-  const picked = (places: Place[], query: string, visitor = UK) => {
+  const picked = (places: Place[], query: string, visitor: Visitor = UK) => {
     const place = pickDefaultPlace(places, query, visitor);
     return place ? [place.name, place.admin] : undefined;
   };
