@@ -2,7 +2,7 @@
 // The landing screen: the pitch, the search box with live suggestions, and the demo link.
 // It is deliberately light (no astronomy library, no story code) so it paints fast.
 
-import { placeContext, searchPlaces } from '../lib/geo';
+import { pickDefaultPlace, placeContext, searchPlaces } from '../lib/geo';
 import type { Place } from '../lib/types';
 import { el } from './dom';
 import { explainError } from './errors';
@@ -242,7 +242,7 @@ export function createLanding(handlers: LandingHandlers, notice?: LandingNotice,
       setStatus(`Couldn’t find “${query}”. Try the nearest bigger town, or a full postcode.`);
       return;
     }
-    handlers.onPick(found[0]);
+    handlers.onPick(pickDefaultPlace(found, query) ?? found[0]);
   });
 
   demoButton.addEventListener('click', () => handlers.onDemo());

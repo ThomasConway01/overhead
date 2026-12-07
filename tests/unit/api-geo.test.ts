@@ -5,7 +5,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, baselineUrl, dailyUrl, fetchSkyData, getJson, hourlyUrl, lastCompleteDay, trimDaily } from '../../src/lib/api';
-import { getPlaceById, looksLikeUkPostcode, parseQuery, placeContext, rankByHints, searchPlaces } from '../../src/lib/geo';
+import { getPlaceById, looksLikeUkPostcode, parseQuery, pickDefaultPlace, placeContext, rankByHints, searchPlaces, visitorCountry } from '../../src/lib/geo';
 import type { Place, RawDaily } from '../../src/lib/types';
 
 const WHITBY: Place = { id: 'om:2634032', name: 'Whitby', lat: 54.48774, lon: -0.61498, tz: 'Europe/London' };
@@ -253,5 +253,59 @@ describe('getPlaceById', () => {
   it('treats an unknown id as "not found" rather than an error', async () => {
     stubFetch(() => ({ status: 404, body: { error: true, reason: 'Not found' } }));
     expect(await getPlaceById('om:1')).toBeNull();
+  });
+});
+
+// ---- The default match when Look up is pressed without choosing a suggestion ----
+
+describe('default place for Look up', () => {
+  // Open-Meteo's own order for "Heywood": Australia first, the two UK ones third and fourth.
+  const HEYWOOD: Place[] = [
+    { id: 'om:2163504', name: 'Heywood', admin: 'Victoria', country: 'Australia', countryCode: 'AU', lat: -38.13, lon: 141.63, tz: 'Australia/Melbourne', population: 1665, featureCode: 'PPL' },
+    { id: 'om:7530174', name: 'Heywood', admin: 'Southern Province', country: 'Zambia', countryCode: 'ZM', lat: -15.9, lon: 26.4, tz: 'Africa/Lusaka', featureCode: 'PPL' },
+    { id: 'om:11593300', name: 'Heywood', admin: 'Wiltshire', country: 'United Kingdom', countryCode: 'GB', lat: 51.27, lon: -2.18, tz: 'Europe/London', featureCode: 'PPL' },
+    { id: 'om:6691235', name: 'Heywood', admin: 'Rochdale', country: 'United Kingdom', countryCode: 'GB', lat: 53.59, lon: -2.22, tz: 'Europe/London', population: 28024, featureCode: 'PPLX' },
+    { id: 'om:3373799', name: 'Heywoods', country: 'Barbados', countryCode: 'BB', lat: 13.2, lon: -59.6, tz: 'America/Barbados', featureCode: 'PPL' },
+  ];
+  const UK = { timeZone: 'Europe/London', languages: ['en-GB'] };
+  const picked = (places: Place[], query: string, visitor = UK) => {
+    const place = pickDefaultPlace(places, query, visitor);
+    return place ? [place.name, place.admin] : undefined;
+  };
+
+  it('works out the visitor’s country from the time zone, then the language', () => {
+    expect(visitorCountry({ timeZone: 'Europe/London' })).toBe('GB');
+    expect(visitorCountry({ timeZone: 'GB' })).toBe('GB'); // an old tz alias
+    expect(visitorCountry({ timeZone: 'Australia/Melbourne' })).toBe('AU');
+    expect(visitorCountry({ timeZone: 'UTC', languages: ['en', 'en-GB'] })).toBe('GB');
+    expect(visitorCountry({ timeZone: 'UTC', languages: ['en'] })).toBeUndefined();
+  });
+
+  it('picks Heywood, Rochdale for a UK visitor who just presses Look up', () => {
+    expect(picked(HEYWOOD, 'Heywood')).toEqual(['Heywood', 'Rochdale']);
+    expect(picked(HEYWOOD, 'Heywood', { timeZone: 'UTC', languages: ['en-GB'] })).toEqual(['Heywood', 'Rochdale']);
+  });
+
+  it('picks a match in the visitor’s own country when there is one', () => {
+    expect(picked(HEYWOOD, 'Heywood', { timeZone: 'Australia/Melbourne' })).toEqual(['Heywood', 'Victoria']);
+  });
+
+  it('falls back to the most populous match when no result is in the visitor’s country', () => {
+    expect(picked(HEYWOOD, 'Heywood', { timeZone: 'America/New_York', languages: ['en-US'] })).toEqual(['Heywood', 'Rochdale']);
+    expect(picked(HEYWOOD, 'Heywood', {})).toEqual(['Heywood', 'Rochdale']);
+  });
+
+  it('lets a typed hint beat the visitor’s country', () => {
+    expect(picked(HEYWOOD, 'Heywood, Australia')).toEqual(['Heywood', 'Victoria']);
+    expect(picked(HEYWOOD, 'Heywood, Wiltshire')).toEqual(['Heywood', 'Wiltshire']);
+  });
+
+  it('keeps the geocoder’s order when nothing else separates the results, and copes with none', () => {
+    const twins: Place[] = [
+      { id: 'om:1', name: 'Springfield', countryCode: 'US', lat: 1, lon: 1, tz: 'America/Chicago' },
+      { id: 'om:2', name: 'Springfield', countryCode: 'US', lat: 2, lon: 2, tz: 'America/Chicago' },
+    ];
+    expect(pickDefaultPlace(twins, 'Springfield', UK)?.id).toBe('om:1');
+    expect(pickDefaultPlace([], 'Nowhereville', UK)).toBeUndefined();
   });
 });

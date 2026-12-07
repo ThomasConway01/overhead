@@ -4,7 +4,7 @@
 
 import { fetchSkyData } from '../lib/api';
 import { writeCopy } from '../lib/copy';
-import { placeContext, searchPlaces } from '../lib/geo';
+import { pickDefaultPlace, placeContext, searchPlaces } from '../lib/geo';
 import { buildStory, type FamousData } from '../lib/story';
 import type { Place, Story } from '../lib/types';
 import { cardFile, cardFileName, renderCard } from './card';
@@ -154,7 +154,7 @@ export function shareSlide(story: Story, hooks: ShareHooks): Slide {
             say(`Couldn’t find “${query}”. Try the nearest bigger town.`);
             return;
           }
-          const rival = found[0];
+          const rival = pickDefaultPlace(found, query) ?? found[0];
           if (rival.id === story.place.id || (Math.abs(rival.lat - story.place.lat) < 0.01 && Math.abs(rival.lon - story.place.lon) < 0.01)) {
             say('That is the same sky. It would be a draw.');
             return;

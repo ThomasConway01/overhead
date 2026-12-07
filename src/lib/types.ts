@@ -15,6 +15,10 @@ export interface Place {
   /** IANA time zone, e.g. "Europe/London". */
   tz: string;
   elevation?: number;
+  /** Population, when the geocoder knows it. Used only to choose a default match. */
+  population?: number;
+  /** GeoNames feature code, e.g. "PPL" for a town or "MT" for a mountain. */
+  featureCode?: string;
 }
 
 // ---- Raw weather, as returned by Open-Meteo (nulls mark gaps) ----

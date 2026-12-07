@@ -5,6 +5,7 @@
 import { getJson, ApiError } from './api';
 import { GEOCODING_URL, POSTCODES_URL } from './config';
 import { safeTimeZone } from './time';
+import { TZ_COUNTRY } from './tz-country';
 import type { Place } from './types';
 
 // ---- Open-Meteo geocoder result ----
@@ -21,6 +22,7 @@ interface GeoResult {
   admin2?: string;
   admin3?: string;
   population?: number;
+  feature_code?: string;
 }
 
 function placeFromGeo(result: GeoResult): Place {
@@ -36,6 +38,8 @@ function placeFromGeo(result: GeoResult): Place {
     lon: result.longitude,
     tz: safeTimeZone(result.timezone),
     elevation: result.elevation,
+    population: result.population,
+    featureCode: result.feature_code,
   };
 }
 
@@ -165,4 +169,87 @@ export async function getPlaceById(id: string, signal?: AbortSignal): Promise<Pl
 /** "North Yorkshire, United Kingdom", the secondary line under a place name. */
 export function placeContext(place: Place): string {
   return [place.admin, place.country].filter(Boolean).join(', ');
+}
+
+// ---- Choosing the default match ----
+
+export interface Visitor {
+  /** IANA time zone of the browser, e.g. "Europe/London". */
+  timeZone?: string;
+  /** Browser languages, most preferred first, e.g. ["en-GB", "en"]. */
+  languages?: readonly string[];
+}
+
+/** Reads the browser's time zone and languages. Empty outside a browser. */
+export function browserVisitor(): Visitor {
+  let timeZone: string | undefined;
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    timeZone = undefined;
+  }
+  const languages = typeof navigator === 'undefined' ? [] : (navigator.languages ?? [navigator.language]).filter(Boolean);
+  return { timeZone, languages };
+}
+
+const regionOf = (language: string): string | undefined => {
+  try {
+    const locale = new Intl.Locale(language);
+    // Only trust a region the browser actually states ("en-GB"), not one guessed from "en".
+    return locale.region?.toUpperCase();
+  } catch {
+    return undefined;
+  }
+};
+
+/** The visitor's likely country, from their time zone first, then from a region in their language. */
+export function visitorCountry(visitor: Visitor): string | undefined {
+  const fromZone = visitor.timeZone ? TZ_COUNTRY[visitor.timeZone] : undefined;
+  if (fromZone) return fromZone;
+  for (const language of visitor.languages ?? []) {
+    const region = regionOf(language);
+    if (region) return region;
+  }
+  return undefined;
+}
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Picks the place to use when someone presses Look up (or Compare) without choosing a suggestion.
+ * 1. Results that match a typed hint ("Heywood, Wiltshire") come first.
+ * 2. Then results in the visitor's own country.
+ * 3. Then the exact name typed ("Heywood" before "Heywoods"), then towns before mountains and such.
+ * 4. Then the most populous, then the geocoder's own order.
+ * The suggestion list itself keeps the geocoder's order; only this default choice changes.
+ */
+export function pickDefaultPlace(places: Place[], query: string, visitor: Visitor = browserVisitor()): Place | undefined {
+  if (places.length === 0) return undefined;
+  const { name, hints } = parseQuery(query);
+  const country = visitorCountry(visitor);
+  const hintScore = (place: Place): number => {
+    if (hints.length === 0) return 0;
+    const haystack = [place.admin, place.country, place.countryCode].filter(Boolean).map((part) => part!.toLowerCase());
+    return hints.filter((hint) => haystack.some((part) => part === hint || part.includes(hint))).length;
+  };
+  const ranked = places
+    .map((place, index) => ({
+      place,
+      index,
+      hints: hintScore(place),
+      home: country && place.countryCode?.toUpperCase() === country ? 1 : 0,
+      exact: sameName(place.name, name) ? 1 : 0,
+      settled: place.featureCode && !/^(PPL|PPLA|PPLC|PPLX|PPLL|PPLS)/.test(place.featureCode) ? 0 : 1,
+      population: place.population ?? 0,
+    }))
+    .sort(
+      (a, b) =>
+        b.hints - a.hints ||
+        b.home - a.home ||
+        b.exact - a.exact ||
+        b.settled - a.settled ||
+        b.population - a.population ||
+        a.index - b.index,
+    );
+  return ranked[0].place;
 }
