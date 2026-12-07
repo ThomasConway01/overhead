@@ -118,9 +118,16 @@ describe('comparison', () => {
     expect(duel.awayWins).toBeGreaterThan(duel.homeWins);
     expect(copy.headline).toMatch(/^\*Sydney\* takes it, \*\*\d–\d\*\*\./);
     expect(copy.body).toContain('Sydney wins on sunshine');
-    expect(copy.body).toContain('Whitby is *The Dramatist*');
+    // Same character on both sides is said once. Repeating the name reads like a mistake.
+    expect(copy.body).toContain('both skies are *The Dramatist*');
+    expect(copy.body).not.toContain('Sydney is *The Dramatist*');
     // The two stories end a day apart (time zones), and the note says so.
     expect(copy.note).toContain('Whitby runs to 6 Dec, Sydney to 7 Dec');
+  });
+
+  it('names both characters when the two skies differ', () => {
+    const copy = writeVersus(whitby, tromso, buildDuel(whitby, tromso));
+    expect(copy.body).toContain('Whitby is *The Dramatist* and Tromsø is *The Long Game*');
   });
 });
 

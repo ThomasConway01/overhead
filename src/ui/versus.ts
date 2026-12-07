@@ -75,7 +75,9 @@ export function writeVersus(home: Story, away: Story, duel: Duel): SlideCopy {
   const body = [
     homeList.length > 0 && `${a} wins on ${listOf(homeList)}.`,
     awayList.length > 0 && `${b} wins on ${listOf(awayList)}.`,
-    `For the record, ${a} is *${home.personality.name}* and ${b} is *${away.personality.name}*.`,
+    home.personality.key === away.personality.key
+      ? `For the record, both skies are *${home.personality.name}*. They would get on.`
+      : `For the record, ${a} is *${home.personality.name}* and ${b} is *${away.personality.name}*.`,
   ]
     .filter(Boolean)
     .join(' ');
