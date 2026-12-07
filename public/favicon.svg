@@ -1,0 +1,19 @@
+<!-- Written by Thomas Conway -->
+<!-- The Overhead mark: a small year-ring of daylight spokes, longest at midsummer, with one amber spoke. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0b0e14" />
+  <g stroke="#efe9dc" stroke-width="2.6" stroke-linecap="round">
+    <path d="M32 21v-4" />
+    <path d="M37.5 22.5l2.5-4.3" />
+    <path d="M41.5 26.5l5.6-3.2" />
+    <path d="M43 32h8" />
+    <path d="M41.5 37.5l8.2 4.7" />
+    <path d="M37.5 41.5l5.5 9.5" />
+    <path d="M26.5 41.5L21 51" />
+    <path d="M22.5 37.5l-8.2 4.7" />
+    <path d="M21 32h-8" />
+    <path d="M22.5 26.5l-5.6-3.2" />
+    <path d="M26.5 22.5L24 18.200" />
+  </g>
+  <path d="M32 43v13" stroke="#e8a13a" stroke-width="2.6" stroke-linecap="round" />
+</svg>

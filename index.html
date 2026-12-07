@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Written by Thomas Conway -->
+<!-- The single page. Everything visible is rendered into #app by src/main.ts. -->
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Overhead: your year of sky, wrapped</title>
+    <meta
+      name="description"
+      content="Type a town or postcode and get the story of your 2026 sky: the daylight you got, the full moons you missed, your clearest night. Real weather, real astronomy, no account."
+    />
+
+    <!-- Colour of the browser chrome; updated as the story changes theme -->
+    <meta name="theme-color" content="#0b0e14" />
+    <meta name="color-scheme" content="dark light" />
+
+    <!-- Link previews -->
+    <meta property="og:title" content="Overhead: your year of sky, wrapped" />
+    <meta
+      property="og:description"
+      content="A Wrapped for the sky above your home. Real weather and astronomy for any town, no account needed."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Paint the night background before any CSS arrives, so there is never a white flash -->
+    <style>
+      html {
+        background: #0b0e14;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <p style="color: #efe9dc; font-family: Georgia, serif; padding: 2rem">
+        Overhead works the Sun, Moon and stars out in your browser, so it needs JavaScript switched on.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
