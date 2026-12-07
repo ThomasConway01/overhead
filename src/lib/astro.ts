@@ -163,6 +163,8 @@ export interface LocalSolarEclipse {
   obscuration: number;
   peakMs: number;
   sunAltitude: number;
+  /** Compass bearing of the Sun at the peak, degrees from north. */
+  sunAzimuth: number;
   centralSeconds: number;
 }
 
@@ -182,6 +184,7 @@ export function localSolarEclipsesOf(year: number, site: Site): LocalSolarEclips
         obscuration: eclipse.obscuration,
         peakMs: eclipse.peak.time.date.getTime(),
         sunAltitude: eclipse.peak.altitude,
+        sunAzimuth: bodyAltAz(Body.Sun, eclipse.peak.time.date.getTime(), site).azimuth,
         centralSeconds: central,
       });
     }

@@ -151,6 +151,7 @@ export interface SolarEclipse {
   kind: 'partial' | 'annular' | 'total';
   obscuration: number;
   sunAltitude: number;
+  sunAzimuth: number;
   /** Seconds of totality or annularity, when there was any. */
   centralSeconds: number;
   /** Total cloud at the peak, 0 to 1, or null if it is still to come. */

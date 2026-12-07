@@ -98,7 +98,7 @@ export const CHARACTERS: Character[] = [
   {
     key: 'long-game',
     name: 'The Long Game',
-    blurb: 'Hoards its daylight all winter, then spends the lot in June. Patience is very much required.',
+    blurb: 'Hoards its daylight all winter, then spends the lot at midsummer. Patience is very much required.',
     score: (t) => ramp(t.dayRange, 9, 16) * 0.95,
   },
   {
